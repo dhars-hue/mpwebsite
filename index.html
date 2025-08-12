@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CPR Training Dashboard</title>
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      --danger-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --dark-glass: rgba(0, 0, 0, 0.1);
+      --text-light: #ffffff;
+      --text-dark: #2c3e50;
+      --shadow-light: 0 8px 32px rgba(31, 38, 135, 0.37);
+      --shadow-heavy: 0 15px 35px rgba(31, 38, 135, 0.5);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      color: var(--text-light);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.05)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="60" r="0.5" fill="rgba(255,255,255,0.05)"/><circle cx="90" cy="40" r="1" fill="rgba(255,255,255,0.08)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    header {
+      text-align: center;
+      padding: 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-light);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    
+    header p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+    
+    .connection-status {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    
+    .connected {
+      background: #4facfe;
+      box-shadow: 0 0 10px #4facfe, 0 0 20px #4facfe;
+      animation: pulse-glow 2s infinite;
+    }
+    
+    .disconnected {
+      background: #ff9a9e;
+      box-shadow: 0 0 5px #ff9a9e;
+    }
+    
+    .mock-data {
+      background: #fee140;
+      box-shadow: 0 0 10px #fee140, 0 0 20px #fee140;
+      animation: pulse-glow-yellow 2s infinite;
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 10px #4facfe, 0 0 20px #4facfe; }
+      50% { box-shadow: 0 0 20px #4facfe, 0 0 30px #4facfe, 0 0 40px #4facfe; }
+    }
+    
+    @keyframes pulse-glow-yellow {
+      0%, 100% { box-shadow: 0 0 10px #fee140, 0 0 20px #fee140; }
+      50% { box-shadow: 0 0 20px #fee140, 0 0 30px #fee140, 0 0 40px #fee140; }
+    }
+    
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 20px;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+    
+    .box {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-light);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+    }
+    
+    .box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary-gradient);
+      opacity: 0.8;
+    }
+    
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .box-header h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 0%, #e3f2fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 15px 0;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .metric:hover {
+      padding-left: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .metric strong {
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    .metric-value {
+      font-weight: 700;
+      color: var(--text-light);
+      font-size: 1rem;
+    }
+    
+    .indicator {
+      padding: 8px 15px;
+      border-radius: 25px;
+      font-weight: 700;
+      color: var(--text-light);
+      display: inline-block;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+    
+    .green { 
+      background: var(--success-gradient);
+      box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+    }
+    .red { 
+      background: var(--danger-gradient);
+      box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+    }
+    .orange { 
+      background: var(--warning-gradient);
+      box-shadow: 0 4px 15px rgba(250, 112, 154, 0.4);
+    }
+    
+    .progress-container {
+      margin: 20px 0;
+    }
+    
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: var(--dark-glass);
+      border-radius: 25px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--success-gradient);
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      border-radius: 25px;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 250px;
+      width: 100%;
+      background: var(--dark-glass);
+      border-radius: 15px;
+    }
+    
+    .device-display {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      border-radius: 15px;
+      padding: 20px;
+      color: #00ff88;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+      margin-top: 15px;
+    }
+    
+    .lcd-line {
+      padding: 10px;
+      margin: 6px 0;
+      background: rgba(0, 255, 136, 0.1);
+      border-radius: 6px;
+      font-size: 14px;
+      letter-spacing: 1px;
+      min-height: 35px;
+      display: flex;
+      align-items: center;
+      border: 1px solid rgba(0, 255, 136, 0.3);
+    }
+    
+    .session-log {
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+    
+    .session-log::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .session-log::-webkit-scrollbar-track {
+      background: var(--dark-glass);
+      border-radius: 10px;
+    }
+    
+    .session-log::-webkit-scrollbar-thumb {
+      background: var(--primary-gradient);
+      border-radius: 10px;
+    }
+    
+    .session-entry {
+      background: var(--glass-bg);
+      margin-bottom: 12px;
+      padding: 15px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid var(--glass-border);
+    }
+    
+    .session-entry:hover {
+      transform: translateX(8px);
+      box-shadow: var(--shadow-light);
+    }
+    
+    .session-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .session-score {
+      font-weight: 700;
+      font-size: 1.3rem;
+      background: var(--success-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .session-details {
+      display: none;
+      padding-top: 15px;
+      margin-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    
+    .detail-item {
+      background: var(--dark-glass);
+      padding: 12px;
+      border-radius: 10px;
+    }
+    
+    .detail-item strong {
+      display: block;
+      margin-bottom: 5px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.8rem;
+    }
+    
+    .no-data {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.6);
+      padding: 30px 15px;
+      font-style: italic;
+      font-size: 1rem;
+    }
+    
+    /* 3D Heart Viewer Styles */
+    .heart-viewer {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: 15px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.2);
+    }
+    
+    .heart-controls {
+      position: absolute;
+      bottom: 15px;
+      left: 15px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+    }
+    
+    .heart-controls button {
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .heart-controls button:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .heart-controls button.active {
+      background: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Settings panel */
+    .settings-panel {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 15px;
+      padding: 20px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-light);
+      z-index: 100;
+      min-width: 280px;
+      max-width: 350px;
+    }
+
+    .settings-panel h4 {
+      margin-bottom: 15px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .settings-panel .input-group {
+      margin-bottom: 15px;
+    }
+
+    .settings-panel label {
+      display: block;
+      margin-bottom: 5px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .settings-panel input, .settings-panel select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      background: var(--dark-glass);
+      color: white;
+      font-size: 0.9rem;
+      transition: border-color 0.3s ease;
+    }
+
+    .settings-panel input:focus, .settings-panel select:focus {
+      outline: none;
+      border-color: #4facfe;
+      box-shadow: 0 0 0 2px rgba(79, 172, 254, 0.2);
+    }
+
+    .settings-panel button {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary-gradient);
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+
+    .settings-panel button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+    }
+
+    .settings-panel button.danger {
+      background: var(--danger-gradient);
+    }
+
+    .settings-status {
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-size: 0.85rem;
+      border: 1px solid var(--glass-border);
+    }
+
+    .status-connected {
+      background: rgba(79, 172, 254, 0.2);
+      border-color: #4facfe;
+    }
+
+    .status-disconnected {
+      background: rgba(255, 154, 158, 0.2);
+      border-color: #ff9a9e;
+    }
+
+    .preset-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .preset-buttons button {
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      margin: 0;
+    }
+
+    .connection-history {
+      max-height: 100px;
+      overflow-y: auto;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.7);
+      background: var(--dark-glass);
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    .toggle-settings {
+      position: fixed;
+      top: 20px;
+      right: 380px;
+      background: var(--glass-bg);
+      border: none;
+      color: white;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-settings:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .settings-panel.collapsed {
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      overflow: auto;
+    }
+    
+    .modal-content {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      margin: 2% auto;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-heavy);
+      width: 90%;
+      max-width: 1000px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid var(--glass-border);
+      color: var(--text-light);
+      position: relative;
+    }
+    
+    .close {
+      color: rgba(255, 255, 255, 0.8);
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      line-height: 1;
+    }
+    
+    .close:hover {
+      color: #ffffff;
+      transform: scale(1.2);
+    }
+    
+    .modal-chart-container {
+      height: 300px;
+      margin: 20px 0;
+      background: var(--dark-glass);
+      border-radius: 15px;
+    }
+    
+    .modal-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .modal-metric {
+      background: var(--glass-bg);
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      border: 1px solid var(--glass-border);
+      transition: transform 0.3s ease;
+    }
+    
+    .modal-metric:hover {
+      transform: scale(1.05);
+    }
+    
+    .modal-metric-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: var(--success-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 12px 0;
+    }
+    
+    .modal-metric-label {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Range display styles */
+    .depth-range {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-top: 5px;
+    }
+
+    /* Mode display styles */
+    .mode-display {
+      position: relative;
+    }
+
+    .infant-mode::after {
+      content: '👶';
+      margin-left: 8px;
+    }
+
+    .child-mode::after {
+      content: '🧒';
+      margin-left: 8px;
+    }
+
+    .adult-mode::after {
+      content: '🧑';
+      margin-left: 8px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .settings-panel {
+        min-width: 250px;
+      }
+      
+      .toggle-settings {
+        right: 280px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-panel {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+        min-width: auto;
+      }
+      
+      .toggle-settings {
+        right: 20px;
+      }
+      
+      .preset-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+      
+      .box {
+        padding: 15px;
+      }
+      
+      .modal-metric-value {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>CPR Training Dashboard</h1>
+  <p>Real-time monitoring from Arduino device</p>
+  <div style="margin-top: 10px;">
+    <span id="connectionIndicator" class="connection-status disconnected"></span>
+    <span id="connectionText">Connecting to device...</span>
+    <div id="debugInfo" class="debug-info" style="font-size: 0.8rem; margin-top: 5px; opacity: 0.7;"></div>
+  </div>
+</header>
+
+<!-- Settings Toggle Button -->
+<button class="toggle-settings" onclick="toggleSettings()" title="Settings">⚙️</button>
+
+<!-- Enhanced Settings Panel -->
+<div class="settings-panel" id="settingsPanel">
+  <h4>🔧 Device Settings</h4>
+  
+  <div class="input-group">
+    <label for="arduinoIP">Arduino IP Address:</label>
+    <input type="text" id="arduinoIP" placeholder="192.168.1.100" value="">
+  </div>
+  
+  <div class="preset-buttons">
+    <button onclick="setPresetIP('192.168.1.25')">Home</button>
+    <button onclick="setPresetIP('192.168.0.25')">Office</button>
+    <button onclick="setPresetIP('10.0.0.25')">Lab</button>
+    <button onclick="setPresetIP('localhost:8080')">Local</button>
+  </div>
+  
+  <button onclick="updateAndConnect()">🔄 Connect to Device</button>
+  <button onclick="enableDemoMode()" class="danger">📱 Demo Mode</button>
+  
+  <div id="connectionStatus" class="settings-status status-disconnected">
+    <strong>Status:</strong> <span id="connectionMode">Disconnected</span><br>
+    <strong>Last Update:</strong> <span id="lastUpdate">Never</span><br>
+    <strong>Response Time:</strong> <span id="responseTime">--</span>
+  </div>
+  
+  <div class="input-group">
+    <label for="pollRate">Poll Rate (ms):</label>
+    <select id="pollRate" onchange="updatePollRate()">
+      <option value="250">250ms (Fast)</option>
+      <option value="500" selected>500ms (Normal)</option>
+      <option value="1000">1000ms (Slow)</option>
+      <option value="2000">2000ms (Very Slow)</option>
+    </select>
+  </div>
+  
+  <div class="connection-history" id="connectionHistory">
+    <strong>Connection Log:</strong><br>
+    Dashboard initialized...
+  </div>
+  
+  <button onclick="clearConnectionHistory()">Clear Log</button>
+  <button onclick="testConnection()">Test Connection</button>
+</div>
+
+<div class="dashboard">
+  <!-- Top Row - 3 boxes -->
+  <div class="box">
+    <div class="box-header">
+      <h2>3D Heart Visualization</h2>
+    </div>
+    <div class="heart-viewer" id="heart-container">
+      <div class="heart-controls">
+        <button id="normalView" class="active">Normal</button>
+        <button id="xrayView">X-Ray</button>
+        <button id="anatomyView">Anatomy</button>
+        <button id="toggleWireframe">Wireframe</button>
+        <button id="resetView">Reset View</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-header">
+      <h2>Compression Metrics</h2>
+    </div>
+    <div class="metric">
+      <strong>Current Depth:</strong>
+      <span id="depth" class="metric-value">-- mm</span>
+    </div>
+    <div class="metric">
+      <strong>Compression Status:</strong>
+      <span id="status" class="indicator">--</span>
+    </div>
+    <div class="metric">
+      <strong>Total Compressions:</strong>
+      <span id="total" class="metric-value">0</span>
+    </div>
+    <div class="metric">
+      <strong>Success Rate:</strong>
+      <span id="successRate" class="metric-value">0%</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-header">
+      <h2>Session Information</h2>
+    </div>
+    <div class="metric">
+      <strong>Training Mode:</strong>
+      <span id="mode" class="metric-value mode-display adult-mode">N/A</span>
+    </div>
+    <div class="metric">
+      <strong>Target Depth Range:</strong>
+      <div>
+        <span id="depthRange" class="metric-value">N/A</span>
+        <div id="depthRangeDetail" class="depth-range">--</div>
+      </div>
+    </div>
+    <div class="metric">
+      <strong>Session Duration:</strong>
+      <span id="time" class="metric-value">--</span>
+    </div>
+    <div class="progress-container">
+      <div class="progress-label">
+        <span>Session Progress</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row - 3 boxes -->
+  <div class="box">
+    <div class="box-header">
+      <h2>Compression Performance</h2>
+    </div>
+    <div class="chart-container">
+      <canvas id="depthChart" width="600" height="250"></canvas>
+    </div>
+    <div class="metric" style="margin-top: 15px;">
+      <strong>Average Depth:</strong>
+      <span id="avgDepth" class="metric-value">-- mm</span>
+    </div>
+    <div class="metric">
+      <strong>Depth Consistency:</strong>
+      <span id="consistency" class="metric-value">--</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-header">
+      <h2>Device Display</h2>
+    </div>
+    <div class="device-display">
+      <div class="lcd-line" id="lcd1">Ready to connect...</div>
+      <div class="lcd-line" id="lcd2">Enter device IP above</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-header">
+      <h2>Training History</h2>
+      <button id="clearHistory" style="background: var(--danger-gradient); border: none; color: white; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Clear</button>
+    </div>
+    <div id="sessionLog" class="session-log">
+      <div class="no-data">No training sessions recorded yet</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Session Details -->
+<div id="sessionModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle">Session Details</h2>
+    <div class="modal-metrics">
+      <div class="modal-metric">
+        <div class="modal-metric-label">Success Rate</div>
+        <div class="modal-metric-value" id="modalScore">--%</div>
+      </div>
+      <div class="modal-metric">
+        <div class="modal-metric-label">Total Compressions</div>
+        <div class="modal-metric-value" id="modalTotal">--</div>
+      </div>
+      <div class="modal-metric">
+        <div class="modal-metric-label">Average Depth</div>
+        <div class="modal-metric-value" id="modalAvgDepth">-- mm</div>
+      </div>
+    </div>
+    <div class="modal-chart-container">
+      <canvas id="modalChart"></canvas>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <strong>Start Time</strong>
+        <span id="modalStartTime">--</span>
+      </div>
+      <div class="detail-item">
+        <strong>Duration</strong>
+        <span id="modalDuration">--</span>
+      </div>
+      <div class="detail-item">
+        <strong>Training Mode</strong>
+        <span id="modalMode" class="mode-display adult-mode">--</span>
+      </div>
+      <div class="detail-item">
+        <strong>Target Range</strong>
+        <span id="modalDepthRange">-- - -- mm</span>
+      </div>
+      <div class="detail-item">
+        <strong>Depth Range</strong>
+        <span id="modalActualRange">-- - -- mm</span>
+      </div>
+      <div class="detail-item">
+        <strong>Consistency</strong>
+        <span id="modalConsistency">--%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// CPR Training Dashboard - Web Deployment Ready
+let currentSession = null;
+let chart = null;
+let modalChart = null;
+let connectionStatus = false;
+let lastUpdateTime = 0;
+let depthRanges = {
+  INFANT: { min: 350, max: 380 },
+  CHILD: { min: 420, max: 480 },
+  ADULT: { min: 520, max: 600 }
+};
+let currentDepthRange = depthRanges.ADULT;
+let compressionLevel = 0;
+let connectionAttempts = 0;
+const MAX_ATTEMPTS = 3;
+let lastSuccessfulConnection = 0;
+let pollInterval = 500;
+let pollTimer = null;
+let demoMode = false;
+let demoTimer = null;
+
+// Training history variables
+let sessionStartTime = null;
+let sessionId = null;
+let trainingHistory = [];
+
+// 3D Heart Variables
+let scene, camera, renderer, heartGroup;
+let heartMesh, leftVentricle, rightVentricle, leftAtrium, rightAtrium;
+let bloodVessels = [], coronaryArteries = [], veins = [];
+let animationId, viewMode = 'normal';
+let normalMaterials = {}, xrayMaterials = {}, anatomyMaterials = {};
+let originalCameraPosition = new THREE.Vector3(0, 0, 10);
+let originalHeartRotation = new THREE.Euler(0, 0, 0);
+let originalHeartScale = new THREE.Vector3(1, 1, 1);
+
+// Configuration - now managed through UI
+let ARDUINO_IP = '';
+
+// Settings Management
+function toggleSettings() {
+  const panel = document.getElementById('settingsPanel');
+  panel.classList.toggle('collapsed');
+}
+
+function setPresetIP(ip) {
+  document.getElementById('arduinoIP').value = ip;
+  logConnection(`Preset IP set: ${ip}`);
+}
+
+function updateAndConnect() {
+  const newIP = document.getElementById('arduinoIP').value.trim();
+  if (!newIP) {
+    alert('Please enter an IP address');
+    return;
+  }
+  
+  ARDUINO_IP = newIP;
+  connectionAttempts = 0;
+  
+  // Clear any existing timers
+  if (pollTimer) clearInterval(pollTimer);
+  if (demoTimer) clearInterval(demoTimer);
+  
+  demoMode = false;
+  logConnection(`Connecting to ${ARDUINO_IP}...`);
+  
+  // Start polling
+  startPolling();
+  
+  // Try immediate connection
+  fetchDeviceData();
+}
+
+function enableDemoMode() {
+  demoMode = true;
+  ARDUINO_IP = 'DEMO';
+  
+  // Clear any existing timers
+  if (pollTimer) clearInterval(pollTimer);
+  if (demoTimer) clearInterval(demoTimer);
+  
+  logConnection('Demo mode enabled - generating sample data');
+  document.getElementById('connectionMode').textContent = 'Demo Mode';
+  updateConnectionStatus('demo');
+  
+  // Start demo data generation
+  startDemoMode();
+}
+
+function updatePollRate() {
+  const newRate = parseInt(document.getElementById('pollRate').value);
+  if (newRate !== pollInterval) {
+    pollInterval = newRate;
+    logConnection(`Poll rate changed to ${pollInterval}ms`);
+    
+    // Restart polling with new rate
+    if (pollTimer && !demoMode) {
+      clearInterval(pollTimer);
+      startPolling();
+    }
+  }
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  
+  if (!demoMode && ARDUINO_IP) {
+    pollTimer = setInterval(fetchDeviceData, pollInterval);
+    logConnection(`Polling started at ${pollInterval}ms intervals`);
+  }
+}
+
+function logConnection(message) {
+  const historyEl = document.getElementById('connectionHistory');
+  const timestamp = new Date().toLocaleTimeString();
+  const logEntry = `[${timestamp}] ${message}\n`;
+  
+  historyEl.innerHTML += logEntry;
+  historyEl.scrollTop = historyEl.scrollHeight;
+  
+  // Keep only last 20 lines
+  const lines = historyEl.innerHTML.split('\n');
+  if (lines.length > 22) {
+    historyEl.innerHTML = lines.slice(-20).join('\n');
+  }
+}
+
+function clearConnectionHistory() {
+  document.getElementById('connectionHistory').innerHTML = '<strong>Connection Log:</strong><br>Log cleared...<br>';
+}
+
+function testConnection() {
+  if (!ARDUINO_IP) {
+    alert('Please enter an IP address first');
+    return;
+  }
+  
+  logConnection(`Testing connection to ${ARDUINO_IP}...`);
+  fetchDeviceData();
+}
+
+function updateDebugInfo(message) {
+  const debugEl = document.getElementById('debugInfo');
+  debugEl.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+}
+
+function getDepthRangeForMode(mode) {
+  return depthRanges[mode] || depthRanges.ADULT;
+}
+
+function isDepthInRange(depth, range) {
+  return depth >= range.min && depth <= range.max;
+}
+
+function getCompressionStatus(depth, range) {
+  if (isDepthInRange(depth, range)) {
+    return { status: 'GOOD', class: 'green' };
+  } else if (depth >= range.min * 0.8 && depth <= range.max * 1.2) {
+    return { status: 'FAIR', class: 'orange' };
+  } else {
+    return { status: 'POOR', class: 'red' };
+  }
+}
+
+// Helper functions
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+function calculateSessionScore(sessionData) {
+  if (!sessionData || !sessionData.compressions || sessionData.compressions.length === 0) {
+    return sessionData.successRate || 0;
+  }
+
+  let correctCompressions = 0;
+  let incorrectCompressions = 0;
+  
+  sessionData.compressions.forEach((comp) => {
+    if (isDepthInRange(comp.depth, sessionData.depthRange)) {
+      correctCompressions++;
+    } else {
+      incorrectCompressions++;
+    }
+  });
+
+  const total = correctCompressions + incorrectCompressions;
+  if(total === 0) return sessionData.successRate || 0;
+  
+  return Math.round((correctCompressions * 100) / total);
+}
+
+function calculateAverageDepth(compressions) {
+  if (!compressions || compressions.length === 0) return 0;
+  const sum = compressions.reduce((acc, comp) => acc + comp.depth, 0);
+  return Math.round(sum / compressions.length);
+}
+
+function calculateConsistency(compressions) {
+  if (!compressions || compressions.length === 0) return 0;
+  if (compressions.length === 1) return 100;
+  
+  const depths = compressions.map(c => c.depth);
+  const avgDepth = depths.reduce((a, b) => a + b, 0) / depths.length;
+  if (avgDepth === 0) return 0;
+  
+  const variance = depths.reduce((acc, depth) => 
+    acc + Math.pow(depth - avgDepth, 2), 0) / depths.length;
+  const standardDeviation = Math.sqrt(variance);
+  const coefficientOfVariation = standardDeviation / avgDepth;
+  const consistencyPercent = Math.max(0, Math.min(100, 100 * Math.exp(-coefficientOfVariation * 3)));
+  
+  return Math.round(consistencyPercent);
+}
+
+// Demo Mode Functions
+function startDemoMode() {
+  let demoDepth = 0;
+  let demoTotal = 0;
+  let demoTime = 0;
+  let compressionDirection = 1;
+  
+  demoTimer = setInterval(() => {
+    // Simulate compression cycle
+    demoDepth += compressionDirection * (Math.random() * 50 + 25);
+    
+    if (demoDepth >= 600) {
+      compressionDirection = -1;
+      demoTotal++;
+    } else if (demoDepth <= 0) {
+      compressionDirection = 1;
+      demoDepth = 0;
+    }
+    
+    demoTime++;
+    
+    // Calculate success rate based on target range
+    const inRangeCompressions = Math.floor(demoTotal * (0.7 + Math.random() * 0.25));
+    const successRate = demoTotal > 0 ? Math.round((inRangeCompressions / demoTotal) * 100) : 0;
+    
+    const demoData = {
+      depth: Math.max(0, Math.round(demoDepth)),
+      total: demoTotal,
+      successRate: successRate,
+      mode: 'ADULT',
+      time: demoTime,
+      maxTime: 120,
+      event: 'session_active',
+      lcd_line1: `Depth: ${Math.round(demoDepth)}mm`,
+      lcd_line2: `Total: ${demoTotal} | Rate: ${successRate}%`
+    };
+    
+    processDeviceData(demoData);
+    
+    if (demoTime >= 120) {
+      demoData.event = 'session_end';
+      processDeviceData(demoData);
+      demoTime = 0;
+      demoTotal = 0;
+    }
+  }, pollInterval);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  initializeChart();
+  initialize3DHeart();
+  loadTrainingHistory();
+  renderSessions();
+  
+  // Initialize with saved IP or prompt user
+  const savedIP = localStorage.getItem('arduinoIP');
+  if (savedIP) {
+    document.getElementById('arduinoIP').value = savedIP;
+    ARDUINO_IP = savedIP;
+    logConnection(`Loaded saved IP: ${savedIP}`);
+    // Auto-connect to saved IP
+    updateAndConnect();
+  } else {
+    logConnection('No saved IP found - enter device IP in settings');
+    updateDeviceDisplay("No IP configured", "Enter IP in settings panel");
+  }
+  
+  // Add clear history button event
+  document.getElementById('clearHistory').addEventListener('click', function() {
+    if (confirm('Are you sure you want to clear all training history?')) {
+      trainingHistory = [];
+      localStorage.removeItem('cprSessions');
+      renderSessions();
+      logConnection('Training history cleared');
+    }
+  });
+
+  // Click outside modal to close
+  window.onclick = function(event) {
+    const modal = document.getElementById('sessionModal');
+    if (event.target === modal) {
+      closeModal();
+    }
+  };
+  
+  // Save IP when changed
+  document.getElementById('arduinoIP').addEventListener('input', function() {
+    localStorage.setItem('arduinoIP', this.value);
+  });
+});
+
+async function fetchDeviceData() {
+  if (demoMode) return; // Skip if in demo mode
+  
+  if (!ARDUINO_IP) {
+    logConnection('No IP address configured');
+    return;
+  }
+  
+  try {
+    const startTime = performance.now();
+    const response = await fetch(`http://${ARDUINO_IP}`, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000)
+    });
+
+    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+    
+    const text = await response.text();
+    if (!text) throw new Error('Empty response from device');
+    
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      throw new Error('Invalid JSON response: ' + text.substring(0, 50));
+    }
+    
+    const fetchTime = Math.round(performance.now() - startTime);
+    connectionAttempts = 0;
+    lastSuccessfulConnection = Date.now();
+    
+    // Update UI status
+    document.getElementById('connectionMode').textContent = 'Connected';
+    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+    document.getElementById('responseTime').textContent = `${fetchTime}ms`;
+    document.getElementById('connectionStatus').className = 'settings-status status-connected';
+    
+    logConnection(`Connected successfully (${fetchTime}ms)`);
+    
+    // Process data
+    const mode = data.mode || 'ADULT';
+    const range = getDepthRangeForMode(mode);
+    
+    processDeviceData({
+      depth: parseFloat(data.depth) || 0,
+      depthRange: range,
+      total: parseInt(data.total) || 0,
+      successRate: parseFloat(data.successRate) || 0,
+      mode: mode,
+      time: parseInt(data.time) || 0,
+      maxTime: parseInt(data.maxTime) || 120,
+      event: data.event || 'session_active',
+      lcd_line1: data.lcd_line1 || 'Device connected',
+      lcd_line2: data.lcd_line2 || `IP: ${ARDUINO_IP}`
+    });
+    
+    updateConnectionStatus(true);
+  } catch (error) {
+    connectionAttempts++;
+    const errorMsg = `Connection failed: ${error.message}`;
+    
+    // Update UI status
+    document.getElementById('connectionMode').textContent = 'Disconnected';
+    document.getElementById('lastUpdate').textContent = 'Failed';
+    document.getElementById('responseTime').textContent = 'Timeout';
+    document.getElementById('connectionStatus').className = 'settings-status status-disconnected';
+    
+    logConnection(`Attempt ${connectionAttempts}: ${errorMsg}`);
+    console.error("Fetch error:", error);
+    
+    updateConnectionStatus(false);
+    updateDeviceDisplay("Connection Failed", `Error: ${error.message.substring(0, 20)}...`);
+    
+    // Reset attempts after delay
+    if (connectionAttempts >= MAX_ATTEMPTS) {
+      setTimeout(() => {
+        connectionAttempts = 0;
+        logConnection('Connection attempts reset');
+      }, 5000);
+    }
+  }
+}
+
+function processDeviceData(data) {
+  lastUpdateTime = Date.now();
+  
+  if (data.mode) {
+    currentDepthRange = getDepthRangeForMode(data.mode);
+  }
+  if (data.depthRange) {
+    currentDepthRange = data.depthRange;
+  }
+  
+  if (data.lcd_line1 !== undefined || data.lcd_line2 !== undefined) {
+    updateDeviceDisplay(data.lcd_line1, data.lcd_line2);
+  }
+  
+  if (!currentSession && data.depth !== undefined && data.depth > 0) {
+    startNewSession(data.mode || 'ADULT');
+  }
+  
+  if (data.depth !== undefined && currentDepthRange) {
+    const midRange = (currentDepthRange.min + currentDepthRange.max) / 2;
+    compressionLevel = Math.min(100, Math.max(0, (data.depth / midRange) * 100));
+  }
+  
+  if (data.event === 'session_end' || data.event === 'session_stop') {
+    handleSessionEnd(data);
+  }
+  
+  if (currentSession && data.depth !== undefined && data.depth > 0) {
+    addCompression(data.depth);
+  }
+  
+  if (currentSession) {
+    currentSession.totalCompressions = data.total;
+    currentSession.successRate = data.successRate;
+    currentSession.deviceSuccessRate = true;
+    
+    if (data.mode) {
+      currentSession.mode = data.mode;
+    }
+    if (currentDepthRange) {
+      currentSession.depthRange = currentDepthRange;
+    }
+    if (data.time !== undefined) {
+      currentSession.duration = data.time;
+    }
+  }
+  
+  updateUI(data);
+}
+
+function startNewSession(mode = 'ADULT') {
+  sessionId = Date.now().toString();
+  sessionStartTime = Date.now();
+  currentSession = {
+    id: sessionId,
+    startTime: new Date().toISOString(),
+    dataPoints: [],
+    depthReadings: [],
+    totalCompressions: 0,
+    successRate: 0,
+    mode: mode,
+    depthRange: getDepthRangeForMode(mode),
+    duration: 0,
+    avgDepth: 0,
+    minDepth: 0,
+    maxDepth: 0,
+    consistency: 0,
+    compressions: [],
+    deviceSuccessRate: true
+  };
+  
+  if (chart) {
+    chart.data.datasets[0].data = [];
+    chart.update();
+  }
+  
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('progressPercent').textContent = '0%';
+  
+  logConnection('New training session started');
+}
+
+function addCompression(depth) {
+  if (!currentSession) {
+    startNewSession();
+  }
+  
+  const compression = {
+    timestamp: Date.now(),
+    depth: depth,
+    inRange: isDepthInRange(depth, currentSession.depthRange)
+  };
+  
+  currentSession.compressions.push(compression);
+  currentSession.depthReadings.push(depth);
+  currentSession.dataPoints.push({ depth: depth });
+  
+  updateMetrics();
+}
+
+function handleSessionEnd(data) {
+  if (!currentSession) return;
+  
+  if (!currentSession.compressions || currentSession.compressions.length === 0) {
+    logConnection('Session ended without compressions - not saved');
+    currentSession = null;
+    compressionLevel = 0;
+    sessionStartTime = null;
+    sessionId = null;
+    return;
+  }
+  
+  if (data && data.total !== undefined) {
+    currentSession.totalCompressions = data.total;
+  }
+  if (data && data.successRate !== undefined) {
+    currentSession.successRate = data.successRate;
+  }
+  
+  if (currentSession.depthReadings.length > 0) {
+    const sum = currentSession.depthReadings.reduce((a, b) => a + b, 0);
+    currentSession.avgDepth = sum / currentSession.depthReadings.length;
+    currentSession.minDepth = Math.min(...currentSession.depthReadings);
+    currentSession.maxDepth = Math.max(...currentSession.depthReadings);
+    currentSession.consistency = calculateConsistency(currentSession.compressions);
+  } else {
+    currentSession.avgDepth = 0;
+    currentSession.minDepth = 0;
+    currentSession.maxDepth = 0;
+    currentSession.consistency = 0;
+  }
+
+  if (!currentSession.duration && sessionStartTime) {
+    currentSession.duration = Math.floor((Date.now() - sessionStartTime) / 1000);
+  }
+  
+  saveSession(currentSession);
+  logConnection(`Session ended. Total: ${currentSession.totalCompressions}, Success: ${currentSession.successRate}%`);
+  
+  currentSession = null;
+  compressionLevel = 0;
+  sessionStartTime = null;
+  sessionId = null;
+  
+  // Reset UI
+  document.getElementById('depth').textContent = '-- mm';
+  document.getElementById('status').textContent = '--';
+  document.getElementById('status').className = 'indicator';
+  document.getElementById('time').textContent = '--';
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('progressPercent').textContent = '0%';
+  document.getElementById('total').textContent = '0';
+  document.getElementById('successRate').textContent = '0%';
+  document.getElementById('avgDepth').textContent = '-- mm';
+  document.getElementById('consistency').textContent = '0%';
+  
+  setTimeout(() => {
+    renderSessions();
+  }, 100);
+}
+
+function loadTrainingHistory() {
+  try {
+    trainingHistory = JSON.parse(localStorage.getItem('cprSessions') || '[]');
+  } catch (e) {
+    trainingHistory = [];
+  }
+  
+  trainingHistory = trainingHistory.filter(session => 
+    session && session.id && session.startTime && 
+    (session.compressions?.length > 0 || session.totalCompressions > 0)
+  );
+}
+
+function updateUI(data) {
+  if (data.depth !== undefined) {
+    document.getElementById('depth').textContent = Math.round(data.depth) + ' mm';
+    
+    const statusElement = document.getElementById('status');
+    const compressionStatus = getCompressionStatus(data.depth, currentDepthRange);
+    statusElement.textContent = compressionStatus.status;
+    statusElement.className = 'indicator ' + compressionStatus.class;
+  }
+  
+  if (data.total !== undefined) {
+    document.getElementById('total').textContent = data.total;
+  }
+  
+  if (data.successRate !== undefined) {
+    document.getElementById('successRate').textContent = data.successRate + '%';
+  }
+  
+  if (data.mode) {
+    const modeElement = document.getElementById('mode');
+    modeElement.textContent = data.mode;
+    modeElement.className = 'metric-value mode-display ' + 
+      (data.mode === 'INFANT' ? 'infant-mode' : 
+       data.mode === 'CHILD' ? 'child-mode' : 'adult-mode');
+  }
+  
+  if (currentDepthRange) {
+    document.getElementById('depthRange').textContent = 
+      `${currentDepthRange.min} - ${currentDepthRange.max} mm`;
+    document.getElementById('depthRangeDetail').textContent = 
+      `Optimal compression range`;
+  }
+  
+  if (data.time !== undefined) {
+    const minutes = Math.floor(data.time / 60);
+    const seconds = data.time % 60;
+    document.getElementById('time').textContent = 
+      `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    
+    if (data.maxTime > 0) {
+      const progressPercent = Math.min(100, (data.time / data.maxTime) * 100);
+      document.getElementById('progressBar').style.width = progressPercent + '%';
+      document.getElementById('progressPercent').textContent = 
+        Math.round(progressPercent) + '%';
+    }
+  }
+  
+  if (data.depth !== undefined && chart && currentSession) {
+    const newData = {
+      x: currentSession.dataPoints.length,
+      y: data.depth
+    };
+    
+    chart.data.datasets[0].data.push(newData);
+    
+    if (chart.data.datasets[0].data.length > 100) {
+      chart.data.datasets[0].data.shift();
+      chart.data.datasets[0].data.forEach((point, index) => {
+        point.x = index;
+      });
+    }
+    
+    updateChartRangeIndicators();
+    chart.update('none');
+  }
+  
+  updateMetrics();
+}
+
+function updateMetrics() {
+  if (!currentSession) return;
+  
+  if (currentSession.depthReadings.length > 0) {
+    const avg = currentSession.depthReadings.reduce((a, b) => a + b, 0) / 
+               currentSession.depthReadings.length;
+    document.getElementById('avgDepth').textContent = Math.round(avg) + ' mm';
+  }
+  
+  let consistency = 0;
+  if (currentSession.compressions.length >= 1) {
+    consistency = calculateConsistency(currentSession.compressions);
+  }
+  
+  document.getElementById('consistency').textContent = consistency + '%';
+  currentSession.consistency = consistency;
+  
+  if (currentSession.duration !== undefined && currentSession.duration > 0) {
+    const minutes = Math.floor(currentSession.duration / 60);
+    const seconds = currentSession.duration % 60;
+    document.getElementById('time').textContent = 
+      `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  } else if (sessionStartTime) {
+    const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+    const minutes = Math.floor(elapsed / 60);
+    const seconds = elapsed % 60;
+    document.getElementById('time').textContent = 
+      `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  }
+}
+
+function updateChartRangeIndicators() {
+  if (!chart || !currentDepthRange) return;
+  
+  chart.data.datasets = chart.data.datasets.filter(dataset => 
+    !dataset.label.includes('Range'));
+  
+  const dataLength = chart.data.datasets[0].data.length;
+  if (dataLength > 0) {
+    chart.data.datasets.push({
+      label: 'Min Range',
+      data: Array(dataLength).fill().map((_, i) => ({x: i, y: currentDepthRange.min})),
+      borderColor: '#ff6b6b',
+      borderWidth: 1,
+      borderDash: [5, 5],
+      pointRadius: 0,
+      fill: false
+    });
+    
+    chart.data.datasets.push({
+      label: 'Max Range',
+      data: Array(dataLength).fill().map((_, i) => ({x: i, y: currentDepthRange.max})),
+      borderColor: '#ff6b6b',
+      borderWidth: 1,
+      borderDash: [5, 5],
+      pointRadius: 0,
+      fill: false
+    });
+  }
+}
+
+function updateConnectionStatus(status) {
+  const indicator = document.getElementById('connectionIndicator');
+  const connectionText = document.getElementById('connectionText');
+  
+  if (status === true) {
+    indicator.className = 'connection-status connected';
+    connectionText.textContent = `Connected to ${ARDUINO_IP}`;
+  } else if (status === 'demo') {
+    indicator.className = 'connection-status mock-data';
+    connectionText.textContent = 'Demo Mode Active';
+  } else {
+    indicator.className = 'connection-status disconnected';
+    connectionText.textContent = 'Disconnected - Check settings';
+  }
+}
+
+function updateDeviceDisplay(line1, line2) {
+  try {
+    const lcd1 = document.getElementById('lcd1');
+    const lcd2 = document.getElementById('lcd2');
+    
+    lcd1.textContent = line1 || 'Waiting for data...';
+    lcd2.textContent = line2 || 'Check device settings';
+    
+    const now = Date.now();
+    const pulse = Math.sin(now / 1000) * 0.1 + 0.9;
+    lcd1.style.backgroundColor = `rgba(0, 255, 136, ${0.1 + pulse * 0.05})`;
+    lcd2.style.backgroundColor = `rgba(0, 255, 136, ${0.1 + pulse * 0.05})`;
+  } catch (error) {
+    console.error("LCD update error:", error);
+  }
+}
+
+function saveSession(session) {
+  if (!session || !session.compressions || session.compressions.length === 0) {
+    logConnection('Session not saved - no compression data');
+    return;
+  }
+
+  if (session.depthReadings && session.depthReadings.length > 0) {
+    const sum = session.depthReadings.reduce((a, b) => a + b, 0);
+    session.avgDepth = sum / session.depthReadings.length;
+    session.minDepth = Math.min(...session.depthReadings);
+    session.maxDepth = Math.max(...session.depthReadings);
+    
+    if (!session.deviceSuccessRate && session.depthRange) {
+      const inRange = session.depthReadings.filter(
+        d => isDepthInRange(d, session.depthRange)
+      ).length;
+      session.successRate = Math.round(
+        (inRange / session.depthReadings.length) * 100
+      );
+    }
+    
+    session.consistency = calculateConsistency(session.compressions);
+  } else {
+    session.avgDepth = 0;
+    session.minDepth = 0;
+    session.maxDepth = 0;
+    if (!session.deviceSuccessRate) {
+      session.successRate = 0;
+    }
+    session.consistency = 0;
+  }
+
+  if (!session.totalCompressions) {
+    session.totalCompressions = session.compressions.length;
+  }
+
+  trainingHistory.unshift(session);
+  
+  if (trainingHistory.length > 50) {
+    trainingHistory.splice(50);
+  }
+  
+  localStorage.setItem('cprSessions', JSON.stringify(trainingHistory));
+  logConnection(`Session saved with ${session.totalCompressions} compressions, ${session.successRate}% success`);
+}
+
+function renderSessions() {
+  const sessionLog = document.getElementById('sessionLog');
+  
+  if (trainingHistory.length === 0) {
+    sessionLog.innerHTML = '<div class="no-data">No training sessions recorded yet</div>';
+    return;
+  }
+  
+  const sortedSessions = [...trainingHistory].sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
+  sessionLog.innerHTML = '';
+  
+  sortedSessions.forEach((session, index) => {
+    const date = new Date(session.startTime);
+    const dateStr = date.toLocaleDateString();
+    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    const range = session.depthRange || getDepthRangeForMode(session.mode || 'ADULT');
+    
+    const sessionElement = document.createElement('div');
+    sessionElement.className = 'session-entry';
+    sessionElement.dataset.sessionId = session.id;
+    sessionElement.innerHTML = `
+      <div class="session-summary">
+        <div>
+          <strong>${dateStr} ${timeStr}</strong>
+          <div>${session.mode || 'ADULT'} Mode • ${formatTime(session.duration || 0)} • ${session.totalCompressions || 0} compressions</div>
+        </div>
+        <div class="session-score">${session.successRate || 0}%</div>
+      </div>
+      <div class="session-details">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <strong>Total Compressions</strong>
+            <span>${session.totalCompressions || 0}</span>
+          </div>
+          <div class="detail-item">
+            <strong>Average Depth</strong>
+            <span>${Math.round(session.avgDepth || 0)}mm</span>
+          </div>
+          <div class="detail-item">
+            <strong>Target Range</strong>
+            <span>${range.min}-${range.max}mm</span>
+          </div>
+          <div class="detail-item">
+            <strong>Consistency</strong>
+            <span>${session.consistency || 0}%</span>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    sessionElement.addEventListener('click', () => {
+      const details = sessionElement.querySelector('.session-details');
+      const isVisible = details.style.display === 'block';
+      
+      document.querySelectorAll('.session-details').forEach(detail => {
+        detail.style.display = 'none';
+      });
+      document.querySelectorAll('.session-entry').forEach(el => {
+        el.classList.remove('active');
+      });
+      
+      if (!isVisible) {
+        details.style.display = 'block';
+        sessionElement.classList.add('active');
+        showSessionModal(session);
+      }
+    });
+    
+    sessionLog.appendChild(sessionElement);
+  });
+}
+
+function showSessionModal(session) {
+  const modal = document.getElementById('sessionModal');
+  const modalChartCanvas = document.getElementById('modalChart');
+  
+  const range = session.depthRange || getDepthRangeForMode(session.mode || 'ADULT');
+  
+  document.getElementById('modalTitle').textContent = 
+    `Session Details - ${new Date(session.startTime).toLocaleString()}`;
+  document.getElementById('modalScore').textContent = 
+    `${session.successRate || 0}%`;
+  document.getElementById('modalTotal').textContent = 
+    session.totalCompressions || session.compressions?.length || 0;
+  document.getElementById('modalAvgDepth').textContent = 
+    `${Math.round(session.avgDepth || 0)}mm`;
+  document.getElementById('modalStartTime').textContent = 
+    new Date(session.startTime).toLocaleString();
+  document.getElementById('modalDuration').textContent = 
+    formatTime(session.duration || 0);
+  
+  const modeElement = document.getElementById('modalMode');
+  modeElement.textContent = session.mode || 'ADULT';
+  modeElement.className = 'mode-display ' + 
+    ((session.mode || '').toUpperCase() === 'INFANT' ? 'infant-mode' : 
+     (session.mode || '').toUpperCase() === 'CHILD' ? 'child-mode' : 'adult-mode');
+  
+  document.getElementById('modalDepthRange').textContent = 
+    `${range.min}-${range.max}mm`;
+  
+  document.getElementById('modalActualRange').textContent = 
+    `${Math.round(session.minDepth || 0)}-${Math.round(session.maxDepth || 0)}mm`;
+  
+  document.getElementById('modalConsistency').textContent = 
+    `${session.consistency || 0}%`;
+
+  if (modalChart) {
+    modalChart.destroy();
+  }
+
+  if (session.dataPoints && session.dataPoints.length > 0) {
+    const ctx = modalChartCanvas.getContext('2d');
+    modalChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        datasets: [{
+          label: 'Compression Depth (mm)',
+          data: session.dataPoints.map((p, i) => ({
+            x: i + 1,
+            y: Math.round(p.depth || 0)
+          })),
+          borderColor: '#4facfe',
+          backgroundColor: 'rgba(79, 172, 254, 0.1)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.1
+        }, {
+          label: 'Min Target',
+          data: session.dataPoints.map((_, i) => ({
+            x: i + 1,
+            y: range.min
+          })),
+          borderColor: '#00f2fe',
+          borderWidth: 1,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false
+        }, {
+          label: 'Max Target',
+          data: session.dataPoints.map((_, i) => ({
+            x: i + 1,
+            y: range.max
+          })),
+          borderColor: '#00f2fe',
+          borderWidth: 1,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: false,
+            suggestedMin: Math.max(0, range.min * 0.5),
+            suggestedMax: range.max * 1.5,
+            title: {
+              display: true,
+              text: 'Depth (mm)',
+              color: 'white'
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            },
+            ticks: {
+              color: 'white'
+            }
+          },
+          x: {
+            type: 'linear',
+            title: {
+              display: true,
+              text: 'Compression Number',
+              color: 'white'
+            },
+            grid: {
+             color: 'rgba(255, 255, 255, 0.1)'
+            },
+            ticks: {
+              color: 'white'
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            labels: {
+              color: 'white'
+            }
+          },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            titleColor: 'white',
+            bodyColor: 'white'
+          }
+        }
+      }
+    });
+  } else {
+    const ctx = modalChartCanvas.getContext('2d');
+    ctx.clearRect(0, 0, modalChartCanvas.width, modalChartCanvas.height);
+    ctx.fillStyle = 'white';
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('No compression data available', modalChartCanvas.width / 2, modalChartCanvas.height / 2);
+  }
+  
+  modal.style.display = 'block';
+}
+
+function closeModal() {
+  document.getElementById('sessionModal').style.display = 'none';
+  if (modalChart) {
+    modalChart.destroy();
+    modalChart = null;
+  }
+}
+
+function initializeChart() {
+  const ctx = document.getElementById('depthChart').getContext('2d');
+  
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      datasets: [{
+        label: 'Compression Depth',
+        data: [],
+        borderColor: '#4facfe',
+        backgroundColor: 'rgba(79, 172, 254, 0.1)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.1,
+        pointRadius: 2,
+        pointHoverRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: {
+        duration: 0
+      },
+      interaction: {
+        intersect: false,
+        mode: 'index'
+      },
+      scales: {
+        y: {
+          beginAtZero: false,
+          suggestedMin: 0,
+          suggestedMax: 700,
+          title: {
+            display: true,
+            text: 'Depth (mm)',
+            color: 'white'
+          },
+          grid: {
+            color: 'rgba(255, 255, 255, 0.1)'
+          },
+          ticks: {
+            color: 'white'
+          }
+        },
+        x: {
+          type: 'linear',
+          title: {
+            display: true,
+            text: 'Compression Count',
+            color: 'white'
+          },
+          grid: {
+            color: 'rgba(255, 255, 255, 0.1)'
+          },
+          ticks: {
+            color: 'white'
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: {
+            color: 'white'
+          }
+        },
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          titleColor: 'white',
+          bodyColor: 'white'
+        }
+      }
+    }
+  });
+}
+
+// 3D Heart Implementation
+function initialize3DHeart() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0a0a);
+
+  const container = document.getElementById('heart-container');
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+  camera.position.copy(originalCameraPosition);
+  originalCameraPosition = camera.position.clone();
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(width, height);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.5;
+  
+  container.appendChild(renderer.domElement);
+
+  const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+  scene.add(ambientLight);
+
+  const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+  directionalLight.position.set(15, 15, 10);
+  directionalLight.castShadow = true;
+  scene.add(directionalLight);
+
+  createMaterials();
+  createHeart();
+  createBloodVessels();
+  createCoronarySystem();
+  createVeins();
+  
+  originalHeartScale = heartGroup.scale.clone();
+  setupHeartControls();
+  setupMouseControls();
+  animateHeart();
+}
+
+function createMaterials() {
+  normalMaterials = {
+    heart: new THREE.MeshPhongMaterial({
+      color: 0x8B0000,
+      shininess: 40,
+      transparent: true,
+      opacity: 0.95,
+      side: THREE.DoubleSide
+    }),
+    ventricle: new THREE.MeshPhongMaterial({
+      color: 0x660000,
+      shininess: 30,
+      transparent: true,
+      opacity: 0.9
+    }),
+    atrium: new THREE.MeshPhongMaterial({
+      color: 0x990000,
+      shininess: 25,
+      transparent: true,
+      opacity: 0.85
+    }),
+    artery: new THREE.MeshPhongMaterial({
+      color: 0xFF3333,
+      shininess: 50,
+      transparent: true,
+      opacity: 0.9
+    }),
+    vein: new THREE.MeshPhongMaterial({
+      color: 0x3333FF,
+      shininess: 50,
+      transparent: true,
+      opacity: 0.9
+    }),
+    coronary: new THREE.MeshPhongMaterial({
+      color: 0xFF6666,
+      shininess: 60,
+      transparent: true,
+      opacity: 0.95
+    })
+  };
+
+  xrayMaterials = {
+    heart: new THREE.MeshBasicMaterial({
+      color: 0x00ffff,
+      transparent: true,
+      opacity: 0.3,
+      wireframe: false
+    }),
+    ventricle: new THREE.MeshBasicMaterial({
+      color: 0x0088ff,
+      transparent: true,
+      opacity: 0.4
+    }),
+    atrium: new THREE.MeshBasicMaterial({
+      color: 0x00aaff,
+      transparent: true,
+      opacity: 0.35
+    }),
+    artery: new THREE.MeshBasicMaterial({
+      color: 0x00ff88,
+      transparent: true,
+      opacity: 0.8
+    }),
+    vein: new THREE.MeshBasicMaterial({
+      color: 0x0088ff,
+      transparent: true,
+      opacity: 0.8
+    }),
+    coronary: new THREE.MeshBasicMaterial({
+      color: 0x00ffaa,
+      transparent: true,
+      opacity: 0.9
+    })
+  };
+
+  anatomyMaterials = {
+    heart: new THREE.MeshLambertMaterial({
+      color: 0xff6b6b,
+      transparent: true,
+      opacity: 0.7
+    }),
+    ventricle: new THREE.MeshLambertMaterial({
+      color: 0xff4757,
+      transparent: true,
+      opacity: 0.8
+    }),
+    atrium: new THREE.MeshLambertMaterial({
+      color: 0xff3742,
+      transparent: true,
+      opacity: 0.75
+    }),
+    artery: new THREE.MeshLambertMaterial({
+      color: 0xff9ff3,
+      transparent: true,
+      opacity: 0.9
+    }),
+    vein: new THREE.MeshLambertMaterial({
+      color: 0x3d5a80,
+      transparent: true,
+      opacity: 0.9
+    }),
+    coronary: new THREE.MeshLambertMaterial({
+      color: 0xfeca57,
+      transparent: true,
+      opacity: 0.95
+    })
+  };
+}
+
+function createHeart() {
+  heartGroup = new THREE.Group();
+
+  const heartGeometry = createDetailedHeartGeometry();
+  heartMesh = new THREE.Mesh(heartGeometry, normalMaterials.heart);
+  heartMesh.castShadow = true;
+  heartMesh.receiveShadow = true;
+
+  const leftVentricleGeometry = new THREE.SphereGeometry(1.2, 32, 32);
+  leftVentricleGeometry.scale(1.3, 1.8, 1.1);
+  leftVentricle = new THREE.Mesh(leftVentricleGeometry, normalMaterials.ventricle);
+  leftVentricle.position.set(-0.7, -0.8, 0);
+  leftVentricle.castShadow = true;
+
+  const rightVentricleGeometry = new THREE.SphereGeometry(1.0, 32, 32);
+  rightVentricleGeometry.scale(1.1, 1.5, 0.9);
+  rightVentricle = new THREE.Mesh(rightVentricleGeometry, normalMaterials.ventricle);
+  rightVentricle.position.set(0.6, -0.6, 0.2);
+  rightVentricle.castShadow = true;
+
+  const leftAtriumGeometry = new THREE.SphereGeometry(0.8, 24, 24);
+  leftAtriumGeometry.scale(1.2, 1.0, 1.1);
+  leftAtrium = new THREE.Mesh(leftAtriumGeometry, normalMaterials.atrium);
+  leftAtrium.position.set(-0.5, 1.5, -0.3);
+  leftAtrium.castShadow = true;
+
+  const rightAtriumGeometry = new THREE.SphereGeometry(0.9, 24, 24);
+  rightAtriumGeometry.scale(1.1, 0.9, 1.0);
+  rightAtrium = new THREE.Mesh(rightAtriumGeometry, normalMaterials.atrium);
+  rightAtrium.position.set(0.6, 1.4, -0.2);
+  rightAtrium.castShadow = true;
+
+  heartGroup.add(heartMesh);
+  heartGroup.add(leftVentricle);
+  heartGroup.add(rightVentricle);
+  heartGroup.add(leftAtrium);
+  heartGroup.add(rightAtrium);
+
+  heartGroup.userData = {
+    originalScale: heartGroup.scale.clone(),
+    originalPosition: heartGroup.position.clone(),
+    originalRotation: heartGroup.rotation.clone(),
+    components: {
+      heartMesh,
+      leftVentricle,
+      rightVentricle,
+      leftAtrium,
+      rightAtrium
+    }
+  };
+
+  originalHeartRotation = heartGroup.rotation.clone();
+  scene.add(heartGroup);
+}
+
+function createBloodVessels() {
+  const aortaGeometry = new THREE.CylinderGeometry(0.4, 0.35, 3.5, 12);
+  const aorta = new THREE.Mesh(aortaGeometry, normalMaterials.artery);
+  aorta.position.set(-0.4, 2.5, 0);
+  aorta.rotation.z = Math.PI / 8;
+  aorta.castShadow = true;
+  bloodVessels.push(aorta);
+
+  const pulmonaryGeometry = new THREE.CylinderGeometry(0.35, 0.3, 2.8, 12);
+  const pulmonaryArtery = new THREE.Mesh(pulmonaryGeometry, normalMaterials.artery);
+  pulmonaryArtery.position.set(0.4, 2.3, 0.1);
+  pulmonaryArtery.rotation.z = -Math.PI / 8;
+  pulmonaryArtery.castShadow = true;
+  bloodVessels.push(pulmonaryArtery);
+
+  const svcGeometry = new THREE.CylinderGeometry(0.3, 0.35, 2.5, 10);
+  const superiorVenaCava = new THREE.Mesh(svcGeometry, normalMaterials.vein);
+  superiorVenaCava.position.set(0.8, 2.8, -0.5);
+  superiorVenaCava.rotation.z = -Math.PI / 6;
+  bloodVessels.push(superiorVenaCava);
+
+  const ivcGeometry = new THREE.CylinderGeometry(0.35, 0.4, 2.2, 10);
+  const inferiorVenaCava = new THREE.Mesh(ivcGeometry, normalMaterials.vein);
+  inferiorVenaCava.position.set(0.6, -2.5, -0.3);
+  inferiorVenaCava.rotation.z = Math.PI / 12;
+  bloodVessels.push(inferiorVenaCava);
+
+  bloodVessels.forEach(vessel => {
+    vessel.castShadow = true;
+    vessel.receiveShadow = true;
+    scene.add(vessel);
+  });
+}
+
+function createCoronarySystem() {
+  const rcaMain = createCoronaryBranch(0.12, 3.5, 0.8, 0.5, 0.3);
+  coronaryArteries.push(rcaMain);
+
+  const lcaMain = createCoronaryBranch(0.15, 2.8, -0.9, 0.8, 0.2);
+  coronaryArteries.push(lcaMain);
+
+  for (let i = 0; i < 15; i++) {
+    const branch = createCoronaryBranch(
+      0.03 + Math.random() * 0.05,
+      1.5 + Math.random() * 2,
+      (Math.random() - 0.5) * 3,
+      (Math.random() - 0.5) * 3,
+      (Math.random() - 0.5) * 2
+    );
+    branch.rotation.set(
+      Math.random() * Math.PI,
+      Math.random() * Math.PI,
+      Math.random() * Math.PI
+    );
+    coronaryArteries.push(branch);
+  }
+
+  coronaryArteries.forEach(artery => {
+    artery.castShadow = true;
+    artery.receiveShadow = true;
+    scene.add(artery);
+  });
+}
+
+function createVeins() {
+  for (let i = 0; i < 4; i++) {
+    const pvGeometry = new THREE.CylinderGeometry(0.15, 0.18, 1.5, 8);
+    const pulmonaryVein = new THREE.Mesh(pvGeometry, normalMaterials.vein);
+    const angle = (i * Math.PI) / 2;
+    pulmonaryVein.position.set(
+      Math.cos(angle) * 1.2 - 0.3,
+      1.8,
+      Math.sin(angle) * 0.8 - 0.8
+    );
+    pulmonaryVein.rotation.z = angle;
+    veins.push(pulmonaryVein);
+  }
+
+  veins.forEach(vein => {
+    vein.castShadow = true;
+    vein.receiveShadow = true;
+    scene.add(vein);
+  });
+}
+
+function createCoronaryBranch(radius, length, x, y, z) {
+  const geometry = new THREE.CylinderGeometry(radius, radius * 0.8, length, 8);
+  const mesh = new THREE.Mesh(geometry, normalMaterials.coronary);
+  mesh.position.set(x, y, z);
+  return mesh;
+}
+
+function createDetailedHeartGeometry() {
+  const heartShape = new THREE.Shape();
+  
+  heartShape.moveTo(0, 0);
+  heartShape.bezierCurveTo(0, -0.5, -1, -0.5, -1, 0);
+  heartShape.bezierCurveTo(-1, 0.5, -0.5, 1, 0, 1.5);
+  heartShape.bezierCurveTo(0.5, 1, 1, 0.5, 1, 0);
+  heartShape.bezierCurveTo(1, -0.5, 0, -0.5, 0, 0);
+
+  const extrudeSettings = {
+    depth: 2,
+    bevelEnabled: true,
+    bevelSegments: 8,
+    steps: 2,
+    bevelSize: 0.2,
+    bevelThickness: 0.1
+  };
+
+  return new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+}
+
+function setupHeartControls() {
+  document.getElementById('normalView').addEventListener('click', () => setViewMode('normal'));
+  document.getElementById('xrayView').addEventListener('click', () => setViewMode('xray'));
+  document.getElementById('anatomyView').addEventListener('click', () => setViewMode('anatomy'));
+  document.getElementById('toggleWireframe').addEventListener('click', toggleWireframe);
+  document.getElementById('resetView').addEventListener('click', resetHeartView);
+}
+
+function resetHeartView() {
+  if (heartGroup) {
+    heartGroup.position.copy(heartGroup.userData.originalPosition);
+    heartGroup.rotation.copy(originalHeartRotation);
+    heartGroup.scale.copy(originalHeartScale);
+    
+    camera.position.copy(originalCameraPosition);
+    setViewMode('normal');
+    
+    const wireframeButton = document.getElementById('toggleWireframe');
+    if (heartMesh.material.wireframe) {
+      toggleWireframe();
+      wireframeButton.textContent = 'Wireframe';
+    }
+  }
+}
+
+function setViewMode(mode) {
+  viewMode = mode;
+  
+  document.querySelectorAll('#heart-container .heart-controls button').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  
+  let materials;
+  switch(mode) {
+    case 'xray':
+      materials = xrayMaterials;
+      document.getElementById('xrayView').classList.add('active');
+      scene.background = new THREE.Color(0x001122);
+      break;
+    case 'anatomy':
+      materials = anatomyMaterials;
+      document.getElementById('anatomyView').classList.add('active');
+      scene.background = new THREE.Color(0x1a1a1a);
+      break;
+    default:
+      materials = normalMaterials;
+      document.getElementById('normalView').classList.add('active');
+      scene.background = new THREE.Color(0x0a0a0a);
+  }
+
+  if (heartGroup?.userData?.components) {
+    const components = heartGroup.userData.components;
+    components.heartMesh.material = materials.heart;
+    components.leftVentricle.material = materials.ventricle;
+    components.rightVentricle.material = materials.ventricle;
+    components.leftAtrium.material = materials.atrium;
+    components.rightAtrium.material = materials.atrium;
+  }
+
+  bloodVessels.forEach(vessel => {
+    if (vessel.material.color && vessel.material.color.r > vessel.material.color.b) {
+      vessel.material = materials.artery;
+    } else {
+      vessel.material = materials.vein;
+    }
+  });
+
+  coronaryArteries.forEach(artery => {
+    artery.material = materials.coronary;
+  });
+
+  veins.forEach(vein => {
+    vein.material = materials.vein;
+  });
+}
+
+function toggleWireframe() {
+  const wireframeButton = document.getElementById('toggleWireframe');
+  const isWireframe = heartGroup?.userData?.components?.heartMesh?.material?.wireframe || false;
+  
+  if (heartGroup?.userData?.components) {
+    Object.values(heartGroup.userData.components).forEach(component => {
+      component.material.wireframe = !isWireframe;
+    });
+  }
+  
+  bloodVessels.forEach(vessel => {
+    vessel.material.wireframe = !isWireframe;
+  });
+  
+  coronaryArteries.forEach(artery => {
+    artery.material.wireframe = !isWireframe;
+  });
+  
+  veins.forEach(vein => {
+    vein.material.wireframe = !isWireframe;
+  });
+  
+  wireframeButton.textContent = isWireframe ? 'Wireframe' : 'Solid';
+}
+
+function setupMouseControls() {
+  let isMouseDown = false;
+  let mouseX = 0, mouseY = 0;
+  let targetRotationX = 0, targetRotationY = 0;
+  let currentRotationX = 0, currentRotationY = 0;
+
+  const container = document.getElementById('heart-container');
+  
+  container.addEventListener('mousedown', (event) => {
+    isMouseDown = true;
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+  });
+
+  container.addEventListener('mousemove', (event) => {
+    if (isMouseDown) {
+      const deltaX = event.clientX - mouseX;
+      const deltaY = event.clientY - mouseY;
+      
+      targetRotationY += deltaX * 0.01;
+      targetRotationX += deltaY * 0.01;
+      
+      targetRotationX = Math.max(-Math.PI/2, Math.min(Math.PI/2, targetRotationX));
+      
+      mouseX = event.clientX;
+      mouseY = event.clientY;
+    }
+  });
+
+  container.addEventListener('mouseup', () => {
+    isMouseDown = false;
+  });
+
+  container.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    camera.position.z += event.deltaY * 0.01;
+    camera.position.z = Math.max(3, Math.min(20, camera.position.z));
+  });
+
+  function updateRotation() {
+    currentRotationX += (targetRotationX - currentRotationX) * 0.1;
+    currentRotationY += (targetRotationY - currentRotationY) * 0.1;
+    
+    if (heartGroup) {
+      heartGroup.rotation.x = currentRotationX;
+      heartGroup.rotation.y = currentRotationY;
+    }
+    
+    requestAnimationFrame(updateRotation);
+  }
+  updateRotation();
+}
+
+function animateHeart() {
+  animationId = requestAnimationFrame(animateHeart);
+  
+  if (compressionLevel > 0) {
+    const compressionFactor = 0.7 + (1 - compressionLevel / 100) * 0.3;
+    heartGroup.scale.y = heartGroup.userData.originalScale.y * compressionFactor;
+  } else {
+    heartGroup.scale.y = heartGroup.userData.originalScale.y;
+  }
+  
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', function() {
+  if (renderer && camera) {
+    const container = document.getElementById('heart-container');
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+});
+
+logConnection(`Dashboard initialized - Ready for device connection`);
+</script>
+
+</body>
+</html>
